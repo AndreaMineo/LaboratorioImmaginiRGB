@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Codifica Colori RGB - Dalla Luce allo Schermo</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono per i valori numerici/binari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Range Sliders per R, G, B */
+    input[type="range"].slider-rgb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].slider-rgb::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    input[type="range"].slider-rgb::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].slider-rgb::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+
+    /* Effetto pixelato nitido per zoom e pixel art */
+    .pixelated {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Animazione morbida cambio schede */
+    .tab-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER & NAVBAR -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Icona Sub-Pixel SVG -->
+          <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 p-1.5 flex gap-1 shrink-0 shadow-inner" aria-hidden="true">
+            <div class="flex-1 bg-red-500 rounded-sm"></div>
+            <div class="flex-1 bg-green-500 rounded-sm"></div>
+            <div class="flex-1 bg-blue-500 rounded-sm"></div>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
+              Laboratorio Codifica Colori RGB
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300">
+              Dalla Luce allo Schermo • Sintesi Additiva a 24 bit (3 Byte per pixel)
+            </p>
+          </div>
+        </div>
+
+        <!-- Badge informativo -->
+        <div class="hidden lg:flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-xl text-xs text-slate-300">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>100% Locale • Nessun dato inviato online</span>
+        </div>
+      </div>
+
+      <!-- Barra di Navigazione a 3 Schede -->
+      <nav class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2" role="tablist" aria-label="Sezioni del laboratorio">
+        <button
+          id="tab-btn-1"
+          role="tab"
+          aria-selected="true"
+          onclick="switchTab(1)"
+          class="tab-btn flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm transition-all bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-400/50"
+        >
+          <span class="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center text-xs font-bold">1</span>
+          <span>Lo Schermo (Sintesi RGB)</span>
+        </button>
+
+        <button
+          id="tab-btn-2"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab(2)"
+          class="tab-btn flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+        >
+          <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs font-bold">2</span>
+          <span>Il Sensore (Campionamento Pixel)</span>
+        </button>
+
+        <button
+          id="tab-btn-3"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab(3)"
+          class="tab-btn flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+        >
+          <span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs font-bold">3</span>
+          <span>Sfida a Coppie (Codifica / Decodifica)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- SCHEDA 1: LO SCHERMO (SINTESI RGB)                                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-1" class="tab-panel space-y-6">
+      <!-- Introduzione didattica -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Come fa uno schermo a mostrare milioni di colori?</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            A differenza delle tempere (sintesi sottrattiva), gli schermi usano la <strong>sintesi additiva della luce</strong>: ogni pixel contiene 3 minuscole lampadine (<em>sub-pixel</em>) di colore <strong>Rosso (R)</strong>, <strong>Verde (G)</strong> e <strong>Blu (B)</strong>, ciascuna regolabile su 256 livelli di luminosità (da <code class="bg-slate-100 px-1 rounded">0</code> = spento a <code class="bg-slate-100 px-1 rounded">255</code> = massima luce).
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Colonna Sinistra: Controlli Cursori R, G, B -->
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-6">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-800 text-base">Controllo Intensità Canali (0 – 255)</h3>
+            <button
+              onclick="setRGB(0, 0, 0)"
+              class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition"
+            >
+              Spegni tutto (0,0,0)
+            </button>
+          </div>
+
+          <!-- CANALE ROSSO (R) -->
+          <div class="p-4 rounded-xl bg-red-50/70 border border-red-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="slider-r" class="font-bold text-red-700 flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded-full bg-red-600 inline-block"></span>
+                Canale Rosso (R)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setSingleChannel('r', 0)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-red-200 text-red-700 hover:bg-red-100">0</button>
+                <button onclick="setSingleChannel('r', 128)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-red-200 text-red-700 hover:bg-red-100">128</button>
+                <button onclick="setSingleChannel('r', 255)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-red-200 text-red-700 hover:bg-red-100">255</button>
+                <input
+                  id="input-r"
+                  type="number"
+                  min="0"
+                  max="255"
+                  value="255"
+                  aria-label="Valore numerico Rosso"
+                  oninput="handleNumberInput('r', this.value)"
+                  class="w-16 ml-1 px-2 py-1 text-center font-mono-code font-bold text-red-800 bg-white border border-red-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
+                />
+              </div>
+            </div>
+            <input
+              id="slider-r"
+              type="range"
+              min="0"
+              max="255"
+              value="255"
+              oninput="handleSliderInput('r', this.value)"
+              class="slider-rgb"
+              style="background: linear-gradient(to right, #000000, #ff0000);"
+            />
+          </div>
+
+          <!-- CANALE VERDE (G) -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="slider-g" class="font-bold text-emerald-700 flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-600 inline-block"></span>
+                Canale Verde (G)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setSingleChannel('g', 0)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-100">0</button>
+                <button onclick="setSingleChannel('g', 128)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-100">128</button>
+                <button onclick="setSingleChannel('g', 255)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-100">255</button>
+                <input
+                  id="input-g"
+                  type="number"
+                  min="0"
+                  max="255"
+                  value="180"
+                  aria-label="Valore numerico Verde"
+                  oninput="handleNumberInput('g', this.value)"
+                  class="w-16 ml-1 px-2 py-1 text-center font-mono-code font-bold text-emerald-800 bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+            </div>
+            <input
+              id="slider-g"
+              type="range"
+              min="0"
+              max="255"
+              value="180"
+              oninput="handleSliderInput('g', this.value)"
+              class="slider-rgb"
+              style="background: linear-gradient(to right, #000000, #00ff00);"
+            />
+          </div>
+
+          <!-- CANALE BLU (B) -->
+          <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="slider-b" class="font-bold text-blue-700 flex items-center gap-2">
+                <span class="w-3.5 h-3.5 rounded-full bg-blue-600 inline-block"></span>
+                Canale Blu (B)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="setSingleChannel('b', 0)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100">0</button>
+                <button onclick="setSingleChannel('b', 128)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100">128</button>
+                <button onclick="setSingleChannel('b', 255)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100">255</button>
+                <input
+                  id="input-b"
+                  type="number"
+                  min="0"
+                  max="255"
+                  value="0"
+                  aria-label="Valore numerico Blu"
+                  oninput="handleNumberInput('b', this.value)"
+                  class="w-16 ml-1 px-2 py-1 text-center font-mono-code font-bold text-blue-800 bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+            <input
+              id="slider-b"
+              type="range"
+              min="0"
+              max="255"
+              value="0"
+              oninput="handleSliderInput('b', this.value)"
+              class="slider-rgb"
+              style="background: linear-gradient(to right, #000000, #0000ff);"
+            />
+          </div>
+        </div>
+
+        <!-- Colonna Destra: Sub-pixel al microscopio + Colore Percepito + Dati Tecnici -->
+        <div class="lg:col-span-6 space-y-6">
+          <!-- Visualizzazione Sub-pixel vs Colore Risultante -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+            <h3 class="font-bold text-slate-800 text-base mb-4">Vista al Microscopio vs Occhio Umano</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Box Sub-Pixel -->
+              <div class="space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 text-center">
+                  1 Pixel al Microscopio (3 Sub-pixel)
+                </div>
+                <div class="h-44 bg-black rounded-2xl p-4 border-4 border-slate-800 shadow-inner flex items-stretch justify-center gap-3">
+                  <!-- Barra Sub-pixel R -->
+                  <div class="flex-1 flex flex-col items-center">
+                    <div id="subpixel-r" class="w-full flex-1 rounded-lg border border-white/15 transition-colors duration-75" style="background-color: rgb(255, 0, 0);"></div>
+                    <span class="text-[11px] font-mono-code font-bold text-red-400 mt-1.5">R:<span id="subpixel-r-val">255</span></span>
+                  </div>
+                  <!-- Barra Sub-pixel G -->
+                  <div class="flex-1 flex flex-col items-center">
+                    <div id="subpixel-g" class="w-full flex-1 rounded-lg border border-white/15 transition-colors duration-75" style="background-color: rgb(0, 180, 0);"></div>
+                    <span class="text-[11px] font-mono-code font-bold text-emerald-400 mt-1.5">G:<span id="subpixel-g-val">180</span></span>
+                  </div>
+                  <!-- Barra Sub-pixel B -->
+                  <div class="flex-1 flex flex-col items-center">
+                    <div id="subpixel-b" class="w-full flex-1 rounded-lg border border-white/15 transition-colors duration-75" style="background-color: rgb(0, 0, 0);"></div>
+                    <span class="text-[11px] font-mono-code font-bold text-blue-400 mt-1.5">B:<span id="subpixel-b-val">0</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Box Colore Percepito -->
+              <div class="space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 text-center">
+                  Colore Percepito a Distanza
+                </div>
+                <div
+                  id="perceived-color-box"
+                  class="h-44 rounded-2xl border-4 border-slate-200 shadow-inner flex flex-col items-center justify-center p-4 transition-colors duration-75"
+                  style="background-color: rgb(255, 180, 0);"
+                >
+                  <span id="perceived-color-label" class="px-3 py-1 rounded-full text-xs font-mono-code font-bold bg-black/50 text-white backdrop-blur-sm">
+                    rgb(255, 180, 0)
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pannello Tecnico: Decimale, Binario a 24 bit, HEX -->
+          <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <h3 class="font-bold text-sm uppercase tracking-wider text-indigo-300">Codifica Binaria del Pixel (24 bit = 3 Byte)</h3>
+              <span class="text-xs bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-1 rounded-lg font-medium">
+                2<sup>24</sup> = 16.777.216 colori
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div class="bg-slate-800/90 rounded-xl p-2.5 border border-red-500/30">
+                <div class="text-xs text-red-400 font-semibold">Byte 1 • Rosso (8 bit)</div>
+                <div id="bin-r" class="font-mono-code text-sm sm:text-base font-bold text-white mt-1">11111111</div>
+                <div id="dec-r" class="text-xs text-slate-400 mt-0.5">Dec: 255</div>
+              </div>
+              <div class="bg-slate-800/90 rounded-xl p-2.5 border border-emerald-500/30">
+                <div class="text-xs text-emerald-400 font-semibold">Byte 2 • Verde (8 bit)</div>
+                <div id="bin-g" class="font-mono-code text-sm sm:text-base font-bold text-white mt-1">10110100</div>
+                <div id="dec-g" class="text-xs text-slate-400 mt-0.5">Dec: 180</div>
+              </div>
+              <div class="bg-slate-800/90 rounded-xl p-2.5 border border-blue-500/30">
+                <div class="text-xs text-blue-400 font-semibold">Byte 3 • Blu (8 bit)</div>
+                <div id="bin-b" class="font-mono-code text-sm sm:text-base font-bold text-white mt-1">00000000</div>
+                <div id="dec-b" class="text-xs text-slate-400 mt-0.5">Dec: 0</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs sm:text-sm">
+              <div>
+                <span class="text-slate-400">Notazione CSS/RGB:</span>
+                <code id="tech-rgb" class="font-mono-code font-bold text-amber-300 ml-1">rgb(255, 180, 0)</code>
+              </div>
+              <div>
+                <span class="text-slate-400">Esadecimale (HEX):</span>
+                <code id="tech-hex" class="font-mono-code font-bold text-emerald-300 ml-1">#FFB400</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MINI-SFIDA INTERATTIVA: CREA IL COLORE TARGET -->
+      <div class="bg-gradient-to-r from-indigo-50 via-white to-purple-50 border border-indigo-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-100 px-2.5 py-0.5 rounded-full">
+              Mini-Sfida di Sintesi Additiva
+            </span>
+            <h3 class="text-lg font-bold text-slate-900">Riesci a ricreare il Colore Target?</h3>
+            <p class="text-sm text-slate-600">Seleziona un colore obiettivo e regola i cursori R, G, B finché non raggiungi almeno il 95% di precisione!</p>
+          </div>
+
+          <!-- Selettore Target -->
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="target-color-select" class="text-sm font-semibold text-slate-700">Obiettivo:</label>
+            <select
+              id="target-color-select"
+              onchange="selectTargetColor(this.value)"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm text-slate-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="0">Giallo Puro</option>
+              <option value="1">Ciano (Azzurro elettrico)</option>
+              <option value="2">Magenta (Fucsia)</option>
+              <option value="3">Bianco Puro</option>
+              <option value="4">Nero Assoluto</option>
+              <option value="5">Grigio Medio (50%)</option>
+              <option value="6">Arancione Vivace</option>
+              <option value="7">Viola Ametista</option>
+              <option value="8">Marrone Cioccolato</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-white p-4 rounded-xl border border-slate-200">
+          <!-- Confronto visivo Target vs Tuo Colore -->
+          <div class="md:col-span-5 flex items-center justify-around gap-3">
+            <div class="text-center">
+              <div id="target-swatch" class="w-20 h-20 rounded-2xl border-2 border-slate-300 shadow-inner mx-auto" style="background-color: rgb(255, 255, 0);"></div>
+              <span class="block text-xs font-bold text-slate-700 mt-1.5">Colore Target</span>
+            </div>
+            <div class="text-slate-400 font-bold text-lg">VS</div>
+            <div class="text-center">
+              <div id="user-swatch" class="w-20 h-20 rounded-2xl border-2 border-slate-300 shadow-inner mx-auto" style="background-color: rgb(255, 180, 0);"></div>
+              <span class="block text-xs font-bold text-slate-700 mt-1.5">Il Tuo Colore</span>
+            </div>
+          </div>
+
+          <!-- Barra di Precisione e Suggerimento -->
+          <div class="md:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-slate-700">Precisione rispetto al target:</span>
+              <span id="accuracy-badge" class="font-mono-code font-extrabold text-base px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800">
+                83%
+              </span>
+            </div>
+
+            <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+              <div id="accuracy-bar" class="h-full bg-amber-500 transition-all duration-200" style="width: 83%;"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <p id="target-hint-text" class="text-xs text-slate-600 italic">
+                Suggerimento: nella luce, Rosso + Verde formano il Giallo!
+              </p>
+              <button
+                onclick="applyTargetSolution()"
+                class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm"
+              >
+                Mostra Soluzione
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCHEDA 2: IL SENSORE (CAMPIONAMENTO PIXEL)                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-2" class="tab-panel hidden space-y-6">
+      <!-- Introduzione -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">Come digitalizza i colori il sensore di una fotocamera?</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Un'immagine digitale è una <strong>griglia rettangolare di pixel</strong>. Seleziona un'immagine qui sotto (oppure caricane una dal tuo dispositivo) e muovi il cursore o tocca un punto: la <strong>Lente d'Ingrandimento 9×9</strong> ti mostrerà i singoli pixel e l'esposimetro leggerà la tripletta <code class="bg-slate-100 px-1 rounded">(R, G, B)</code>.
+        </p>
+      </div>
+
+      <!-- Barra di selezione immagine & Upload -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Immagini di esempio:</span>
+          <button onclick="loadPresetImage('sunset')" id="preset-btn-sunset" class="preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm">
+            1. Paesaggio al Tramonto
+          </button>
+          <button onclick="loadPresetImage('fruits')" id="preset-btn-fruits" class="preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            2. Natura Morta Geometrica
+          </button>
+          <button onclick="loadPresetImage('rocket')" id="preset-btn-rocket" class="preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            3. Pixel Art - Il Razzo
+          </button>
+          <button onclick="loadPresetImage('wheel')" id="preset-btn-wheel" class="preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            4. Ruota Cromatica
+          </button>
+        </div>
+
+        <!-- Upload Immagine Locale -->
+        <div>
+          <label for="upload-image-input" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12" />
+            </svg>
+            <span>Carica la tua foto</span>
+          </label>
+          <input id="upload-image-input" type="file" accept="image/*" onchange="handleUserImageUpload(event)" class="hidden" />
+        </div>
+      </div>
+
+      <!-- Area Principale Sensore: Canvas Immagine + Lente Zoom + Esposimetro -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Canvas Principale Interattivo -->
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Sensore Ottico (Clicca o trascina sul punto)</span>
+            <span id="sensor-resolution-label" class="text-xs font-mono-code text-slate-500">320 × 240 px</span>
+          </div>
+
+          <div class="relative w-full max-w-[480px] aspect-[4/3] bg-slate-900 rounded-xl overflow-hidden border-2 border-slate-300 shadow-inner cursor-crosshair select-none">
+            <canvas id="sensor-canvas" width="320" height="240" class="w-full h-full block pixelated"></canvas>
+            <!-- Mirino sovrapposto -->
+            <div
+              id="sensor-crosshair"
+              class="pointer-events-none absolute w-5 h-5 -ml-2.5 -mt-2.5 border-2 border-white rounded-full shadow-[0_0_0_1.5px_#000]"
+              style="left: 50%; top: 50%;"
+            ></div>
+          </div>
+
+          <p class="text-xs text-slate-500 mt-3 text-center">
+            Suggerimento: clicca su un punto per bloccare il campionamento oppure trascina il dito/mouse per esplorare.
+          </p>
+        </div>
+
+        <!-- Lente d'Ingrandimento 9x9 + Lettura Esposimetro RGB -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Lente Zoom 9x9 -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-slate-800 text-sm">Lente d'Ingrandimento (Griglia 9×9 pixel)</h3>
+              <span id="pixel-coords-badge" class="font-mono-code text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">
+                X: 160, Y: 120
+              </span>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="w-36 h-36 sm:w-40 sm:h-40 shrink-0 rounded-xl overflow-hidden border-2 border-slate-800 bg-slate-900 shadow-inner">
+                <canvas id="zoom-canvas" width="180" height="180" class="w-full h-full block"></canvas>
+              </div>
+              <div class="text-xs text-slate-600 space-y-2">
+                <p>
+                  Il riquadro centrale bordato di <strong>bianco e nero</strong> è il singolo pixel che stai misurando.
+                </p>
+                <p class="text-slate-500">
+                  Attorno ad esso vedi gli 80 pixel vicini: osserva come i bordi curvi siano in realtà formati da piccoli quadratini!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pannello Esposimetro RGB -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-800 text-sm">Lettura Esposimetro RGB</h3>
+
+            <div class="flex items-center gap-4">
+              <div
+                id="sampled-color-swatch"
+                class="w-20 h-20 rounded-2xl border-2 border-slate-300 shadow-inner shrink-0"
+                style="background-color: rgb(255, 165, 0);"
+              ></div>
+
+              <div class="flex-1 space-y-2">
+                <!-- Barra R -->
+                <div>
+                  <div class="flex justify-between text-xs font-bold text-red-700">
+                    <span>Rosso (R)</span>
+                    <span id="sampled-r-val" class="font-mono-code">255</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-red-100 rounded-full overflow-hidden mt-0.5">
+                    <div id="sampled-r-bar" class="h-full bg-red-600" style="width: 100%;"></div>
+                  </div>
+                </div>
+                <!-- Barra G -->
+                <div>
+                  <div class="flex justify-between text-xs font-bold text-emerald-700">
+                    <span>Verde (G)</span>
+                    <span id="sampled-g-val" class="font-mono-code">165</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden mt-0.5">
+                    <div id="sampled-g-bar" class="h-full bg-emerald-600" style="width: 65%;"></div>
+                  </div>
+                </div>
+                <!-- Barra B -->
+                <div>
+                  <div class="flex justify-between text-xs font-bold text-blue-700">
+                    <span>Blu (B)</span>
+                    <span id="sampled-b-val" class="font-mono-code">0</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-blue-100 rounded-full overflow-hidden mt-0.5">
+                    <div id="sampled-b-bar" class="h-full bg-blue-600" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tripletta e Azioni -->
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="font-mono-code font-bold text-sm text-slate-900 bg-slate-100 px-3 py-1.5 rounded-lg">
+                rgb(<span id="sampled-triplet">255, 165, 0</span>)
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  onclick="copySampledRGB()"
+                  class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition"
+                >
+                  Copia valori
+                </button>
+                <button
+                  onclick="sendSampledToScreen()"
+                  class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm"
+                >
+                  Invia a Lo Schermo →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCHEDA 3: SFIDA A COPPIE (CODIFICA / DECODIFICA)                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-3" class="tab-panel hidden space-y-6">
+      <!-- Spiegazione attività a coppie -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">Attività a Coppie: Trasmissione di un Pixel a Distanza</h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Lavorate in coppia senza guardare lo schermo del compagno! Lo studente con il <strong>Ruolo Sensore</strong> estrae un pixel segreto e comunica solo i <strong>3 numeri (R, G, B)</strong>. Lo studente con il <strong>Ruolo Schermo</strong> inserisce i numeri, ricostruisce il colore e indovina a quale punto dell'immagine appartiene.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- MODALITÀ A: RUOLO SENSORE (CODIFICA) -->
+        <div class="bg-white border-2 border-amber-300/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase tracking-wider">
+                Modalità A • Ruolo Sensore
+              </span>
+              <button
+                onclick="generateSecretChallenge()"
+                class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition"
+              >
+                Nuovo Pixel Segreto
+              </button>
+            </div>
+
+            <h3 class="text-base font-bold text-slate-900">1. Campiona un pixel segreto da trasmettere</h3>
+            <p class="text-xs text-slate-600">
+              Puoi usare il punto estratto automaticamente qui sotto oppure cliccare direttamente su un punto qualsiasi dell'immagine. Comunica al tuo compagno <strong>solo i 3 numeri</strong> (non il nome dell'oggetto!).
+            </p>
+
+            <!-- Mini Canvas Sfida -->
+            <div class="relative w-full max-w-[360px] mx-auto aspect-[4/3] rounded-xl overflow-hidden border-2 border-slate-300 bg-slate-900 cursor-crosshair">
+              <canvas id="challenge-canvas" width="320" height="240" class="w-full h-full block pixelated"></canvas>
+              <div
+                id="challenge-crosshair"
+                class="pointer-events-none absolute w-6 h-6 -ml-3 -mt-3 border-2 border-white rounded-full shadow-[0_0_0_2px_#000] flex items-center justify-center"
+                style="left: 50%; top: 50%;"
+              >
+                <div class="w-1.5 h-1.5 bg-red-500 rounded-full"></div>
+              </div>
+            </div>
+
+            <!-- Scheda Codice da Dettare -->
+            <div class="bg-slate-900 text-white rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div id="secret-swatch" class="w-12 h-12 rounded-xl border-2 border-white/30 shrink-0" style="background-color: rgb(255, 220, 50);"></div>
+                <div>
+                  <div class="text-xs text-slate-400">Scena: <strong id="secret-scene-name" class="text-slate-200">Paesaggio al Tramonto</strong></div>
+                  <div class="text-xs text-amber-300 font-semibold mt-0.5">Detta questi 3 valori al compagno:</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 font-mono-code text-lg font-extrabold">
+                <span class="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-400/40 text-red-300">R:<span id="secret-r">255</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">G:<span id="secret-g">220</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 border border-blue-400/40 text-blue-300">B:<span id="secret-b">50</span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-500 bg-amber-50 border border-amber-200/80 rounded-xl p-3">
+            <strong>Regola d'oro:</strong> Non mostrare questo schermo al compagno finché non ha decodificato il colore!
+          </div>
+        </div>
+
+        <!-- MODALITÀ B: RUOLO SCHERMO (DECODIFICA) -->
+        <div class="bg-white border-2 border-indigo-300/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold uppercase tracking-wider">
+                Modalità B • Ruolo Schermo
+              </span>
+              <button
+                onclick="resetDecoder()"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+              >
+                Azzera
+              </button>
+            </div>
+
+            <h3 class="text-base font-bold text-slate-900">2. Ricostruisci il pixel ricevuto dal compagno</h3>
+            <p class="text-xs text-slate-600">
+              Inserisci i tre valori numerici (0–255) comunicati dal compagno per accendere i sub-pixel del tuo schermo, poi confronta il colore ottenuto con i 6 campioni qui sotto!
+            </p>
+
+            <!-- Input R, G, B del Decodificatore -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
+                <label for="decode-r" class="block text-xs font-bold text-red-700 mb-1">Rosso (R)</label>
+                <input
+                  id="decode-r"
+                  type="number"
+                  min="0"
+                  max="255"
+                  placeholder="0-255"
+                  oninput="updateDecoder()"
+                  class="w-full text-center font-mono-code text-lg font-extrabold text-red-800 bg-white border border-red-300 rounded-lg py-1.5 focus:outline-none focus:ring-2 focus:ring-red-500"
+                />
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-center">
+                <label for="decode-g" class="block text-xs font-bold text-emerald-700 mb-1">Verde (G)</label>
+                <input
+                  id="decode-g"
+                  type="number"
+                  min="0"
+                  max="255"
+                  placeholder="0-255"
+                  oninput="updateDecoder()"
+                  class="w-full text-center font-mono-code text-lg font-extrabold text-emerald-800 bg-white border border-emerald-300 rounded-lg py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+              </div>
+              <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
+                <label for="decode-b" class="block text-xs font-bold text-blue-700 mb-1">Blu (B)</label>
+                <input
+                  id="decode-b"
+                  type="number"
+                  min="0"
+                  max="255"
+                  placeholder="0-255"
+                  oninput="updateDecoder()"
+                  class="w-full text-center font-mono-code text-lg font-extrabold text-blue-800 bg-white border border-blue-300 rounded-lg py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+
+            <!-- Anteprima Colore Decodificato -->
+            <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div
+                id="decoded-preview-box"
+                class="w-20 h-20 rounded-xl border-2 border-slate-300 shadow-inner shrink-0 transition-colors"
+                style="background-color: rgb(241, 245, 249);"
+              ></div>
+              <div class="space-y-1">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Colore Ricostruito</div>
+                <div id="decoded-triplet-text" class="font-mono-code text-sm font-bold text-slate-800">
+                  Inserisci i 3 valori...
+                </div>
+                <p class="text-xs text-slate-500">
+                  Confronta questo riquadro con i 6 campioni qui sotto e clicca quello che corrisponde!
+                </p>
+              </div>
+            </div>
+
+            <!-- Griglia di 6 Campioni per indovinare -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-slate-700">Quale elemento ha campionato il tuo compagno?</span>
+                <button onclick="generateSixSwatches()" class="text-xs text-indigo-600 hover:underline font-semibold">
+                  Mescola campioni
+                </button>
+              </div>
+              <div id="six-swatches-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <!-- Popolato dinamicamente via JS -->
+              </div>
+              <div id="guess-feedback" class="mt-3 hidden text-xs font-bold p-2.5 rounded-xl text-center"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST DI NOTIFICA (sostituisce alert()) -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 text-sm font-medium transition-all"
+  >
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+    <span id="toast-message">Messaggio</span>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-500">
+    Laboratorio Didattico Interattivo • Codifica Digitale delle Immagini a Colori (RGB 24-bit)
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- LOGICA JAVASCRIPT COMPLETA                                              -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. STATO GLOBALE DELL'APPLICAZIONE
+    // =========================================================================
+    const state = {
+      r: 255,
+      g: 180,
+      b: 0,
+      targetIndex: 0,
+      sampled: { x: 160, y: 120, r: 255, g: 165, b: 0 },
+      secret: { scene: 'sunset', x: 245, y: 65, r: 255, g: 225, b: 70, label: 'Il Sole al Tramonto' }
+    };
+
+    // Catalogo Colori Target per la Mini-Sfida della Scheda 1
+    const TARGET_COLORS = [
+      { name: 'Giallo Puro', r: 255, g: 255, b: 0, hint: 'Nella luce, Rosso al massimo (255) + Verde al massimo (255) creano il Giallo!' },
+      { name: 'Ciano (Azzurro elettrico)', r: 0, g: 255, b: 255, hint: 'Prova a spegnere il Rosso (0) e accendere al massimo Verde (255) e Blu (255).' },
+      { name: 'Magenta (Fucsia)', r: 255, g: 0, b: 255, hint: 'Unisci Rosso al massimo (255) e Blu al massimo (255), tenendo spento il Verde (0).' },
+      { name: 'Bianco Puro', r: 255, g: 255, b: 255, hint: 'La luce bianca è la somma di tutti e tre i colori primari alla massima potenza (255, 255, 255)!' },
+      { name: 'Nero Assoluto', r: 0, g: 0, b: 0, hint: 'Il nero su uno schermo corrisponde allo spegnimento totale dei sub-pixel (0, 0, 0).' },
+      { name: 'Grigio Medio (50%)', r: 128, g: 128, b: 128, hint: 'Quando i tre canali hanno la stessa intensità intermedia (es. 128, 128, 128) otteniamo il grigio!' },
+      { name: 'Arancione Vivace', r: 255, g: 128, b: 0, hint: 'Molto Rosso (255), Verde a metà (128) e niente Blu (0).' },
+      { name: 'Viola Ametista', r: 140, g: 40, b: 210, hint: 'Prevale il Blu (circa 210) accompagnato da una buona dose di Rosso (circa 140) e poco Verde (40).' },
+      { name: 'Marrone Cioccolato', r: 120, g: 60, b: 20, hint: 'Il marrone in RGB è un arancione scuro: Rosso medio-basso (120), Verde dimezzato (60) e pochissimo Blu (20).' }
+    ];
+
+    // Campioni noti per la sfida a coppie (Scheda 3)
+    const CHALLENGE_PRESETS = [
+      { scene: 'sunset', sceneName: 'Paesaggio al Tramonto', x: 245, y: 65, label: 'Sole luminoso' },
+      { scene: 'sunset', sceneName: 'Paesaggio al Tramonto', x: 80, y: 35, label: 'Cielo viola-arancio' },
+      { scene: 'sunset', sceneName: 'Paesaggio al Tramonto', x: 160, y: 195, label: 'Mare blu profondo' },
+      { scene: 'fruits', sceneName: 'Natura Morta Geometrica', x: 110, y: 145, label: 'Mela rossa' },
+      { scene: 'fruits', sceneName: 'Natura Morta Geometrica', x: 215, y: 150, label: 'Banana gialla' },
+      { scene: 'fruits', sceneName: 'Natura Morta Geometrica', x: 135, y: 82, label: 'Foglia verde' },
+      { scene: 'rocket', sceneName: 'Pixel Art - Il Razzo', x: 160, y: 110, label: 'Fusoliera bianca/grigia' },
+      { scene: 'rocket', sceneName: 'Pixel Art - Il Razzo', x: 160, y: 50, label: 'Punta rossa del razzo' },
+      { scene: 'rocket', sceneName: 'Pixel Art - Il Razzo', x: 160, y: 195, label: 'Fiamma del motore' }
+    ];
+
+    // =========================================================================
+    // 2. GESTIONE NAVIGAZIONE SCHEDE & TOAST
+    // =========================================================================
+    function switchTab(tabNumber) {
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`tab-panel-${i}`);
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === tabNumber) {
+          panel.classList.remove('hidden');
+          btn.setAttribute('aria-selected', 'true');
+          btn.className = 'tab-btn flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm transition-all bg-indigo-600 text-white shadow-sm ring-2 ring-indigo-400/50';
+        } else {
+          panel.classList.add('hidden');
+          btn.setAttribute('aria-selected', 'false');
+          btn.className = 'tab-btn flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-semibold text-sm transition-all bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white';
+        }
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toast-banner');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 3. LOGICA SCHEDA 1: LO SCHERMO (SINTESI ADDITIVA RGB)
+    // =========================================================================
+    function clamp255(val) {
+      const n = parseInt(val, 10);
+      if (isNaN(n)) return 0;
+      return Math.max(0, Math.min(255, n));
+    }
+
+    function toBinary8(num) {
+      return num.toString(2).padStart(8, '0');
+    }
+
+    function toHex2(num) {
+      return num.toString(16).toUpperCase().padStart(2, '0');
+    }
+
+    function handleSliderInput(channel, value) {
+      state[channel] = clamp255(value);
+      updateScreenUI();
+    }
+
+    function handleNumberInput(channel, value) {
+      if (value === '') return;
+      state[channel] = clamp255(value);
+      updateScreenUI();
+    }
+
+    function setSingleChannel(channel, value) {
+      state[channel] = clamp255(value);
+      updateScreenUI();
+    }
+
+    function setRGB(r, g, b) {
+      state.r = clamp255(r);
+      state.g = clamp255(g);
+      state.b = clamp255(b);
+      updateScreenUI();
+    }
+
+    function updateScreenUI() {
+      const { r, g, b } = state;
+
+      // Sincronizza slider e input numerici
+      document.getElementById('slider-r').value = r;
+      document.getElementById('input-r').value = r;
+      document.getElementById('slider-g').value = g;
+      document.getElementById('input-g').value = g;
+      document.getElementById('slider-b').value = b;
+      document.getElementById('input-b').value = b;
+
+      // Aggiorna i 3 Sub-pixel al microscopio
+      document.getElementById('subpixel-r').style.backgroundColor = `rgb(${r}, 0, 0)`;
+      document.getElementById('subpixel-g').style.backgroundColor = `rgb(0, ${g}, 0)`;
+      document.getElementById('subpixel-b').style.backgroundColor = `rgb(0, 0, ${b})`;
+      document.getElementById('subpixel-r-val').textContent = r;
+      document.getElementById('subpixel-g-val').textContent = g;
+      document.getElementById('subpixel-b-val').textContent = b;
+
+      // Aggiorna Colore Percepito
+      const rgbString = `rgb(${r}, ${g}, ${b})`;
+      document.getElementById('perceived-color-box').style.backgroundColor = rgbString;
+      document.getElementById('perceived-color-label').textContent = rgbString;
+      document.getElementById('user-swatch').style.backgroundColor = rgbString;
+
+      // Aggiorna Pannello Tecnico (Binario 24-bit e HEX)
+      document.getElementById('bin-r').textContent = toBinary8(r);
+      document.getElementById('bin-g').textContent = toBinary8(g);
+      document.getElementById('bin-b').textContent = toBinary8(b);
+      document.getElementById('dec-r').textContent = `Dec: ${r}`;
+      document.getElementById('dec-g').textContent = `Dec: ${g}`;
+      document.getElementById('dec-b').textContent = `Dec: ${b}`;
+
+      document.getElementById('tech-rgb').textContent = rgbString;
+      document.getElementById('tech-hex').textContent = `#${toHex2(r)}${toHex2(g)}${toHex2(b)}`;
+
+      // Aggiorna calcolo precisione Mini-Sfida
+      updateTargetAccuracy();
+    }
+
+    function selectTargetColor(index) {
+      state.targetIndex = parseInt(index, 10) || 0;
+      const target = TARGET_COLORS[state.targetIndex];
+      document.getElementById('target-swatch').style.backgroundColor = `rgb(${target.r}, ${target.g}, ${target.b})`;
+      document.getElementById('target-hint-text').textContent = `Suggerimento: ${target.hint}`;
+      updateTargetAccuracy();
+    }
+
+    function updateTargetAccuracy() {
+      const target = TARGET_COLORS[state.targetIndex];
+      // Distanza euclidea normalizzata nello spazio RGB (max distanza = sqrt(255^2 * 3) ≈ 441.67)
+      const dr = state.r - target.r;
+      const dg = state.g - target.g;
+      const db = state.b - target.b;
+      const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+      const maxDist = Math.sqrt(255 * 255 * 3);
+      const accuracy = Math.max(0, Math.round((1 - dist / maxDist) * 100));
+
+      const badge = document.getElementById('accuracy-badge');
+      const bar = document.getElementById('accuracy-bar');
+
+      badge.textContent = accuracy === 100 ? '100% PERFETTO!' : `${accuracy}%`;
+      bar.style.width = `${accuracy}%`;
+
+      if (accuracy >= 95) {
+        badge.className = 'font-mono-code font-extrabold text-base px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800';
+        bar.className = 'h-full bg-emerald-500 transition-all duration-200';
+      } else if (accuracy >= 70) {
+        badge.className = 'font-mono-code font-extrabold text-base px-2.5 py-0.5 rounded-lg bg-amber-100 text-amber-800';
+        bar.className = 'h-full bg-amber-500 transition-all duration-200';
+      } else {
+        badge.className = 'font-mono-code font-extrabold text-base px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800';
+        bar.className = 'h-full bg-rose-500 transition-all duration-200';
+      }
+    }
+
+    function applyTargetSolution() {
+      const target = TARGET_COLORS[state.targetIndex];
+      setRGB(target.r, target.g, target.b);
+      showToast(`Soluzione applicata per "${target.name}": rgb(${target.r}, ${target.g}, ${target.b})`);
+    }
+
+    // =========================================================================
+    // 4. GENERAZIONE IMMAGINI ILLUSTRATIVE SU CANVAS (ZERO ERRORI CORS)
+    // =========================================================================
+    function renderSceneToCanvas(canvas, sceneName) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (sceneName === 'sunset') {
+        // 1) Paesaggio al Tramonto
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+        skyGrad.addColorStop(0, '#1e1b4b');   // Blu notte in alto
+        skyGrad.addColorStop(0.45, '#9333ea'); // Viola tramonto
+        skyGrad.addColorStop(0.8, '#f97316');  // Arancio intenso
+        skyGrad.addColorStop(1, '#fde047');    // Giallo orizzonte
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h * 0.72);
+
+        // Sole
+        ctx.beginPath();
+        ctx.arc(w * 0.76, h * 0.28, 28, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef08a';
+        ctx.fill();
+
+        // Montagna scura
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.72);
+        ctx.lineTo(w * 0.28, h * 0.36);
+        ctx.lineTo(w * 0.56, h * 0.72);
+        ctx.closePath();
+        ctx.fillStyle = '#1e1b2e';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.35, h * 0.72);
+        ctx.lineTo(w * 0.62, h * 0.44);
+        ctx.lineTo(w * 0.92, h * 0.72);
+        ctx.closePath();
+        ctx.fillStyle = '#2e1065';
+        ctx.fill();
+
+        // Mare blu
+        const seaGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+        seaGrad.addColorStop(0, '#0284c7');
+        seaGrad.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, h * 0.72, w, h * 0.28);
+
+        // Riflesso sole sull'acqua
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+        ctx.fillRect(w * 0.71, h * 0.74, 32, 6);
+        ctx.fillRect(w * 0.73, h * 0.81, 20, 5);
+        ctx.fillRect(w * 0.74, h * 0.88, 12, 4);
+
+      } else if (sceneName === 'fruits') {
+        // 2) Natura Morta Geometrica
+        ctx.fillStyle = '#e0f2fe'; // Sfondo azzurro chiaro
+        ctx.fillRect(0, 0, w, h);
+
+        // Tavolo legno caldo
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(0, h * 0.75, w, h * 0.25);
+
+        // Mela Rossa
+        ctx.beginPath();
+        ctx.arc(110, 145, 42, 0, Math.PI * 2);
+        ctx.fillStyle = '#dc2626';
+        ctx.fill();
+        // Riflesso mela
+        ctx.beginPath();
+        ctx.arc(96, 130, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#fca5a5';
+        ctx.fill();
+
+        // Picciolo e Foglia Verde
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(108, 92, 5, 14);
+        ctx.beginPath();
+        ctx.ellipse(132, 86, 22, 10, -0.35, 0, Math.PI * 2);
+        ctx.fillStyle = '#16a34a';
+        ctx.fill();
+
+        // Banana Gialla (arco)
+        ctx.beginPath();
+        ctx.arc(210, 125, 52, 0.2 * Math.PI, 0.88 * Math.PI);
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#facc15';
+        ctx.stroke();
+
+      } else if (sceneName === 'rocket') {
+        // 3) Pixel Art - Il Razzo (griglia 16x12 ingrandita su 320x240 -> blocchi da 20x20 px)
+        const gridW = 16;
+        const gridH = 12;
+        const cellW = w / gridW;
+        const cellH = h / gridH;
+
+        const palette = {
+          '.': '#0f172a', // Spazio blu scuro
+          'S': '#fde047', // Stella gialla
+          'R': '#ef4444', // Punta/Alette rosse
+          'W': '#f8fafc', // Fusoliera bianca
+          'B': '#38bdf8', // Oblò azzurro
+          'O': '#f97316', // Fiamma arancio
+          'Y': '#facc15'  // Fiamma interna gialla
+        };
+
+        const sprite = [
+          '..S.........S...',
+          '.......RR.......',
+          '......RRRR......',
+          '......WWWW......',
+          '.....WWBBWW.....',
+          '.....WWBBWW.....',
+          '.....WWWWWW.....',
+          '....RWWWWWWR....',
+          '...RRWWWWWWWR...',
+          '......OOOO......',
+          '.....OOYYOO.....',
+          '......OYYO......'
+        ];
+
+        for (let row = 0; row < gridH; row++) {
+          for (let col = 0; col < gridW; col++) {
+            const ch = sprite[row][col];
+            ctx.fillStyle = palette[ch] || '#0f172a';
+            ctx.fillRect(col * cellW, row * cellH, cellW, cellH);
+          }
+        }
+
+      } else if (sceneName === 'wheel') {
+        // 4) Ruota Cromatica & Sfumature
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(w, h) * 0.42;
+
+        for (let angle = 0; angle < 360; angle += 1) {
+          const startAngle = ((angle - 1) * Math.PI) / 180;
+          const endAngle = ((angle + 1) * Math.PI) / 180;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, startAngle, endAngle);
+          ctx.closePath();
+          ctx.fillStyle = `hsl(${angle}, 100%, 50%)`;
+          ctx.fill();
+        }
+
+        // Centro sfumato verso il bianco
+        const radial = ctx.createRadialGradient(cx, cy, 2, cx, cy, radius * 0.45);
+        radial.addColorStop(0, 'rgba(255,255,255,1)');
+        radial.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = radial;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 5. LOGICA SCHEDA 2: IL SENSORE (CAMPIONAMENTO & LENTE ZOOM 9x9)
+    // =========================================================================
+    function loadPresetImage(sceneName) {
+      // Aggiorna stile pulsanti preset
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.className = 'preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      const activeBtn = document.getElementById(`preset-btn-${sceneName}`);
+      if (activeBtn) {
+        activeBtn.className = 'preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm';
+      }
+
+      const canvas = document.getElementById('sensor-canvas');
+      canvas.width = 320;
+      canvas.height = 240;
+      document.getElementById('sensor-resolution-label').textContent = '320 × 240 px';
+
+      renderSceneToCanvas(canvas, sceneName);
+      samplePixelAt(160, 120);
+    }
+
+    function handleUserImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Deseleziona preset
+          document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.className = 'preset-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+          });
+
+          const canvas = document.getElementById('sensor-canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = 320;
+          canvas.height = 240;
+
+          // Disegna adattando proporzionalmente sul canvas 320x240
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          const scale = Math.min(canvas.width / img.width, canvas.height / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          const offsetX = (canvas.width - drawW) / 2;
+          const offsetY = (canvas.height - drawH) / 2;
+
+          ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+          document.getElementById('sensor-resolution-label').textContent = `320 × 240 px (Foto caricata)`;
+          samplePixelAt(160, 120);
+          showToast('Immagine caricata localmente sul sensore!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function samplePixelAt(x, y) {
+      const canvas = document.getElementById('sensor-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const px = Math.max(0, Math.min(canvas.width - 1, Math.round(x)));
+      const py = Math.max(0, Math.min(canvas.height - 1, Math.round(y)));
+
+      // Leggi singolo pixel
+      const pixelData = ctx.getImageData(px, py, 1, 1).data;
+      const r = pixelData[0];
+      const g = pixelData[1];
+      const b = pixelData[2];
+
+      state.sampled = { x: px, y: py, r, g, b };
+
+      // Posiziona mirino in percentuale
+      const crosshair = document.getElementById('sensor-crosshair');
+      crosshair.style.left = `${(px / canvas.width) * 100}%`;
+      crosshair.style.top = `${(py / canvas.height) * 100}%`;
+
+      // Aggiorna Esposimetro UI
+      document.getElementById('pixel-coords-badge').textContent = `X: ${px}, Y: ${py}`;
+      document.getElementById('sampled-color-swatch').style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+
+      document.getElementById('sampled-r-val').textContent = r;
+      document.getElementById('sampled-g-val').textContent = g;
+      document.getElementById('sampled-b-val').textContent = b;
+
+      document.getElementById('sampled-r-bar').style.width = `${(r / 255) * 100}%`;
+      document.getElementById('sampled-g-bar').style.width = `${(g / 255) * 100}%`;
+      document.getElementById('sampled-b-bar').style.width = `${(b / 255) * 100}%`;
+
+      document.getElementById('sampled-triplet').textContent = `${r}, ${g}, ${b}`;
+
+      // Disegna Lente d'Ingrandimento 9x9
+      drawZoomGrid(canvas, px, py);
+    }
+
+    function drawZoomGrid(sourceCanvas, centerX, centerY) {
+      const zoomCanvas = document.getElementById('zoom-canvas');
+      const zCtx = zoomCanvas.getContext('2d');
+      const sCtx = sourceCanvas.getContext('2d');
+
+      const gridSize = 9; // 9x9 pixel
+      const half = Math.floor(gridSize / 2); // 4
+      const cellSize = zoomCanvas.width / gridSize; // 180 / 9 = 20px per cella
+
+      zCtx.clearRect(0, 0, zoomCanvas.width, zoomCanvas.height);
+
+      for (let dy = -half; dy <= half; dy++) {
+        for (let dx = -half; dx <= half; dx++) {
+          const sx = centerX + dx;
+          const sy = centerY + dy;
+          const gx = (dx + half) * cellSize;
+          const gy = (dy + half) * cellSize;
+
+          if (sx >= 0 && sx < sourceCanvas.width && sy >= 0 && sy < sourceCanvas.height) {
+            const d = sCtx.getImageData(sx, sy, 1, 1).data;
+            zCtx.fillStyle = `rgb(${d[0]}, ${d[1]}, ${d[2]})`;
+          } else {
+            zCtx.fillStyle = '#0f172a';
+          }
+
+          zCtx.fillRect(gx, gy, cellSize, cellSize);
+
+          // Griglia sottile tra i pixel
+          zCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          zCtx.lineWidth = 1;
+          zCtx.strokeRect(gx, gy, cellSize, cellSize);
+        }
+      }
+
+      // Evidenzia il pixel centrale (4, 4) con doppio bordo bianco e nero
+      const cx = half * cellSize;
+      const cy = half * cellSize;
+      zCtx.strokeStyle = '#000000';
+      zCtx.lineWidth = 3;
+      zCtx.strokeRect(cx + 1, cy + 1, cellSize - 2, cellSize - 2);
+      zCtx.strokeStyle = '#ffffff';
+      zCtx.lineWidth = 1.5;
+      zCtx.strokeRect(cx + 2.5, cy + 2.5, cellSize - 5, cellSize - 5);
+    }
+
+    function setupSensorCanvasEvents() {
+      const canvas = document.getElementById('sensor-canvas');
+      let isDragging = false;
+
+      function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = ((clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((clientY - rect.top) / rect.height) * canvas.height;
+        return { x, y };
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        const { x, y } = getCanvasCoords(e);
+        samplePixelAt(x, y);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const { x, y } = getCanvasCoords(e);
+        samplePixelAt(x, y);
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      // Supporto Touch per tablet e smartphone
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        isDragging = true;
+        const { x, y } = getCanvasCoords(e);
+        samplePixelAt(x, y);
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const { x, y } = getCanvasCoords(e);
+        samplePixelAt(x, y);
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+    }
+
+    function copySampledRGB() {
+      const text = `rgb(${state.sampled.r}, ${state.sampled.g}, ${state.sampled.b})`;
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Copiato negli appunti: ${text}`);
+    }
+
+    function sendSampledToScreen() {
+      setRGB(state.sampled.r, state.sampled.g, state.sampled.b);
+      switchTab(1);
+      showToast(`Valori rgb(${state.sampled.r}, ${state.sampled.g}, ${state.sampled.b}) inviati a Lo Schermo!`);
+    }
+
+    // =========================================================================
+    // 6. LOGICA SCHEDA 3: SFIDA A COPPIE (CODIFICA / DECODIFICA)
+    // =========================================================================
+    function generateSecretChallenge() {
+      const randomPreset = CHALLENGE_PRESETS[Math.floor(Math.random() * CHALLENGE_PRESETS.length)];
+      const canvas = document.getElementById('challenge-canvas');
+      renderSceneToCanvas(canvas, randomPreset.scene);
+      setSecretPoint(randomPreset.scene, randomPreset.sceneName, randomPreset.x, randomPreset.y, randomPreset.label);
+    }
+
+    function setSecretPoint(scene, sceneName, x, y, label = 'Punto personalizzato') {
+      const canvas = document.getElementById('challenge-canvas');
+      const ctx = canvas.getContext('2d');
+      const px = Math.max(0, Math.min(canvas.width - 1, Math.round(x)));
+      const py = Math.max(0, Math.min(canvas.height - 1, Math.round(y)));
+
+      const d = ctx.getImageData(px, py, 1, 1).data;
+      state.secret = { scene, sceneName, x: px, y: py, r: d[0], g: d[1], b: d[2], label };
+
+      // Posiziona mirino
+      const ch = document.getElementById('challenge-crosshair');
+      ch.style.left = `${(px / canvas.width) * 100}%`;
+      ch.style.top = `${(py / canvas.height) * 100}%`;
+
+      // Aggiorna scheda valori segreti
+      document.getElementById('secret-swatch').style.backgroundColor = `rgb(${d[0]}, ${d[1]}, ${d[2]})`;
+      document.getElementById('secret-scene-name').textContent = sceneName;
+      document.getElementById('secret-r').textContent = d[0];
+      document.getElementById('secret-g').textContent = d[1];
+      document.getElementById('secret-b').textContent = d[2];
+    }
+
+    function setupChallengeCanvasClick() {
+      const canvas = document.getElementById('challenge-canvas');
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+        const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
+        setSecretPoint(state.secret.scene, state.secret.sceneName, x, y, 'Punto scelto manualmente');
+      });
+    }
+
+    function updateDecoder() {
+      const rRaw = document.getElementById('decode-r').value;
+      const gRaw = document.getElementById('decode-g').value;
+      const bRaw = document.getElementById('decode-b').value;
+
+      if (rRaw === '' || gRaw === '' || bRaw === '') {
+        document.getElementById('decoded-preview-box').style.backgroundColor = 'rgb(241, 245, 249)';
+        document.getElementById('decoded-triplet-text').textContent = 'Inserisci tutti e 3 i valori...';
+        return;
+      }
+
+      const r = clamp255(rRaw);
+      const g = clamp255(gRaw);
+      const b = clamp255(bRaw);
+
+      document.getElementById('decoded-preview-box').style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+      document.getElementById('decoded-triplet-text').textContent = `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function resetDecoder() {
+      document.getElementById('decode-r').value = '';
+      document.getElementById('decode-g').value = '';
+      document.getElementById('decode-b').value = '';
+      document.getElementById('decoded-preview-box').style.backgroundColor = 'rgb(241, 245, 249)';
+      document.getElementById('decoded-triplet-text').textContent = 'Inserisci i 3 valori...';
+      const fb = document.getElementById('guess-feedback');
+      fb.classList.add('hidden');
+    }
+
+    function generateSixSwatches() {
+      const grid = document.getElementById('six-swatches-grid');
+      const fb = document.getElementById('guess-feedback');
+      fb.classList.add('hidden');
+      grid.innerHTML = '';
+
+      // Mescola e prendi 6 elementi dal catalogo
+      const shuffled = [...CHALLENGE_PRESETS].sort(() => Math.random() - 0.5).slice(0, 6);
+
+      // Crea un canvas temporaneo fuori schermo per leggere i colori reali
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = 320;
+      tempCanvas.height = 240;
+      const tCtx = tempCanvas.getContext('2d');
+
+      shuffled.forEach((item) => {
+        renderSceneToCanvas(tempCanvas, item.scene);
+        const d = tCtx.getImageData(item.x, item.y, 1, 1).data;
+        const r = d[0], g = d[1], b = d[2];
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flex items-center gap-2.5 p-2 rounded-xl border border-slate-200 hover:border-indigo-400 bg-slate-50 hover:bg-indigo-50/50 text-left transition';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg border border-black/15 shrink-0 shadow-inner" style="background-color: rgb(${r}, ${g}, ${b});"></span>
+          <span class="text-xs font-semibold text-slate-700 leading-tight">${item.label}</span>
+        `;
+
+        btn.onclick = () => checkDecodedGuess(r, g, b, item.label);
+        grid.appendChild(btn);
+      });
+    }
+
+    function checkDecodedGuess(targetR, targetG, targetB, label) {
+      const rRaw = document.getElementById('decode-r').value;
+      const gRaw = document.getElementById('decode-g').value;
+      const bRaw = document.getElementById('decode-b').value;
+      const fb = document.getElementById('guess-feedback');
+
+      if (rRaw === '' || gRaw === '' || bRaw === '') {
+        fb.className = 'mt-3 text-xs font-bold p-2.5 rounded-xl text-center bg-amber-100 text-amber-800';
+        fb.textContent = 'Prima inserisci i 3 numeri R, G, B ricevuti dal tuo compagno!';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const r = clamp255(rRaw);
+      const g = clamp255(gRaw);
+      const b = clamp255(bRaw);
+
+      const dist = Math.sqrt((r - targetR) ** 2 + (g - targetG) ** 2 + (b - targetB) ** 2);
+
+      if (dist < 45) {
+        fb.className = 'mt-3 text-xs font-bold p-2.5 rounded-xl text-center bg-emerald-100 text-emerald-800 border border-emerald-300';
+        fb.textContent = `Ottimo lavoro! Il colore ricostruito corrisponde proprio a "${label}"!`;
+      } else {
+        fb.className = 'mt-3 text-xs font-bold p-2.5 rounded-xl text-center bg-rose-100 text-rose-800 border border-rose-300';
+        fb.textContent = `Non sembra "${label}". Confronta bene i due riquadri colorati e riprova!`;
+      }
+      fb.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 7. INIZIALIZZAZIONE AL CARICAMENTO PAGINA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Scheda 1
+      updateScreenUI();
+      selectTargetColor(0);
+
+      // Scheda 2
+      loadPresetImage('sunset');
+      setupSensorCanvasEvents();
+
+      // Scheda 3
+      generateSecretChallenge();
+      setupChallengeCanvasClick();
+      generateSixSwatches();
+    });
+  </script>
+</body>
+</html>
